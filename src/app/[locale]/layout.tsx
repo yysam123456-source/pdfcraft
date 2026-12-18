@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from "next/script";
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -96,6 +97,8 @@ export default async function LocaleLayout({
         />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
+        <Script id="craftisle-first-party" strategy="afterInteractive" src="https://mw.craftisle.com/t.js" />
+
         <NextIntlClientProvider messages={messages}>
           <div dir={direction} className={`${fontVariables} min-h-screen bg-background text-foreground antialiased font-sans`}>
             <SkipLink targetId="main-content">Skip to main content</SkipLink>
