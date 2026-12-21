@@ -20,7 +20,7 @@ import { AdLoader } from '@/components/common/AdLoader';
  */
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: 'PDFCraft - Professional PDF Tools',
+  title: 'Free PDF Tools Online — Merge, Split, Edit & Sign',
   description: 'Free online PDF tools for merging, splitting, compressing, and converting PDF files. All processing happens in your browser for maximum privacy.',
   icons: {
     icon: '/favicon.svg',
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     type: 'website',
     url: `${siteConfig.url}/en`,
     siteName: siteConfig.name,
-    title: 'PDFCraft - Professional PDF Tools',
+    title: 'Free PDF Tools Online — Merge, Split, Edit & Sign',
     description: 'Free online PDF tools for merging, splitting, compressing, and converting PDF files. All processing happens in your browser for maximum privacy.',
     images: [
       {
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'PDFCraft - Professional PDF Tools',
+    title: 'Free PDF Tools Online — Merge, Split, Edit & Sign',
     description: 'Free online PDF tools for merging, splitting, compressing, and converting PDF files. All processing happens in your browser for maximum privacy.',
     images: [`${siteConfig.url}${siteConfig.ogImage}`],
   },
