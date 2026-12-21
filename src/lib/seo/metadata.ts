@@ -192,7 +192,7 @@ export function generateToolsListMetadata(locale: Locale, translations?: { title
   return generateBaseMetadata({
     locale,
     path: '/tools',
-    title: translations?.title || 'All PDF Tools',
+    title: translations?.title || 'Free PDF Tools Online',
     description: translations?.description || 'Browse all 67+ professional PDF tools. Merge, split, compress, convert, edit, and secure your PDF files for free.',
     keywords: ['PDF tools', 'all PDF tools', 'PDF editor', 'PDF converter', 'PDF merger', 'PDF splitter'],
   });
