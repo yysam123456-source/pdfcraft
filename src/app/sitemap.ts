@@ -60,58 +60,70 @@ function canonicalUrl(path: string): string {
 }
 
 /**
- * Generate sitemap entries for a specific locale
+ * 2026-12-21：hreflang 语言组。实测本站在 HTML head 与 sitemap 里**都没有任何**
+ * hreflang 信号（head 里 0 条、sitemap 里 0 条 xhtml:link），而站点有 14 个语种、
+ * 2044 个 URL 且每一页都是同一工具/同一模板 —— Google 无法判断这些是「同一页面的
+ * 多语言版本」还是「重复网页」，直接对应 GSC 的「备用网页（有适当的规范标记）」
+ * 与「重复网页，Google 选择的规范网页与用户指定的不同」。
+ * sitemap 内输出 xhtml:link 是 Google 官方支持的语言组声明方式，改一处覆盖全站。
  */
-function generateLocaleEntries(locale: Locale, lastModified: Date): MetadataRoute.Sitemap {
-  const entries: MetadataRoute.Sitemap = [];
-  
-  // Add static pages
-  for (const page of STATIC_PAGES) {
-    entries.push({
-      url: canonicalUrl(`/${locale}${page.path}`),
-      lastModified,
-      changeFrequency: page.changeFrequency as 'daily' | 'weekly' | 'monthly',
-      priority: page.priority,
-    });
+function alternateLanguages(basePath: string): Record<string, string> {
+  const langs: Record<string, string> = {};
+  for (const locale of locales) {
+    langs[locale] = canonicalUrl(`/${locale}${basePath}`);
   }
-  
-  // Add tool pages
-  const tools = getAllTools();
-  for (const tool of tools) {
-    entries.push({
-      url: canonicalUrl(`/${locale}/tools/${tool.slug}`),
-      lastModified,
-      changeFrequency: CHANGE_FREQUENCY.toolPage,
-      priority: PRIORITY.toolPage,
-    });
-  }
-
-  // Add category pillar pages (cornerstone / silo hubs)
-  for (const category of TOOL_CATEGORIES) {
-    entries.push({
-      url: canonicalUrl(`/${locale}/tools/category/${category}`),
-      lastModified,
-      changeFrequency: CHANGE_FREQUENCY.categoryPage,
-      priority: PRIORITY.categoryPage,
-    });
-  }
-
-  return entries;
+  langs['x-default'] = canonicalUrl(`/en${basePath}`);
+  return langs;
 }
 
 /**
  * Generate the complete sitemap
+ *
+ * 结构：外层遍历「页面路径」，内层遍历「语种」。这样同一个页面的 14 个语种版本
+ * 共享同一份 alternates.languages 语言组（hreflang），Google 才能把它们识别为
+ * 一组多语言页面，而不是 14 个互相竞争的重复页。
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
   const allEntries: MetadataRoute.Sitemap = [];
-  
-  // Generate entries for each locale
-  for (const locale of locales) {
-    const localeEntries = generateLocaleEntries(locale, lastModified);
-    allEntries.push(...localeEntries);
+
+  type BasePath = {
+    path: string;
+    priority: number;
+    changeFrequency: string;
+  };
+
+  const basePaths: BasePath[] = [
+    ...STATIC_PAGES.map((page) => ({
+      path: page.path,
+      priority: page.priority,
+      changeFrequency: page.changeFrequency,
+    })),
+    ...getAllTools().map((tool) => ({
+      path: `/tools/${tool.slug}`,
+      priority: PRIORITY.toolPage,
+      changeFrequency: CHANGE_FREQUENCY.toolPage,
+    })),
+    ...TOOL_CATEGORIES.map((category) => ({
+      path: `/tools/category/${category}`,
+      priority: PRIORITY.categoryPage,
+      changeFrequency: CHANGE_FREQUENCY.categoryPage,
+    })),
+  ];
+
+  for (const basePath of basePaths) {
+    const languages = alternateLanguages(basePath.path);
+    for (const locale of locales) {
+      allEntries.push({
+        url: canonicalUrl(`/${locale}${basePath.path}`),
+        lastModified,
+        changeFrequency: basePath.changeFrequency as 'daily' | 'weekly' | 'monthly',
+        priority: basePath.priority,
+        alternates: { languages },
+      });
+    }
   }
-  
+
   return allEntries;
 }
 
