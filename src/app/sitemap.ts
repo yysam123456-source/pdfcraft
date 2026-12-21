@@ -49,6 +49,17 @@ const STATIC_PAGES = [
 ];
 
 /**
+ * 规范 URL 拼接：next.config.js 里 trailingSlash: true，站点对外规范形式一律以 /
+ * 结尾。2026-12-21 实测此前 sitemap 输出的 2044 条 URL **全部** 308 跳转（例如
+ * /en/tools/merge-pdf -> /en/tools/merge-pdf/），GSC 因此报「网页会自动重定向」
+ * 与「Google 选择的规范网页与用户指定的不同」。此处统一补尾斜杠。
+ */
+function canonicalUrl(path: string): string {
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  return `${siteConfig.url}${clean.endsWith("/") ? clean : `${clean}/`}`;
+}
+
+/**
  * Generate sitemap entries for a specific locale
  */
 function generateLocaleEntries(locale: Locale, lastModified: Date): MetadataRoute.Sitemap {
@@ -57,7 +68,7 @@ function generateLocaleEntries(locale: Locale, lastModified: Date): MetadataRout
   // Add static pages
   for (const page of STATIC_PAGES) {
     entries.push({
-      url: `${siteConfig.url}/${locale}${page.path}`,
+      url: canonicalUrl(`/${locale}${page.path}`),
       lastModified,
       changeFrequency: page.changeFrequency as 'daily' | 'weekly' | 'monthly',
       priority: page.priority,
@@ -68,7 +79,7 @@ function generateLocaleEntries(locale: Locale, lastModified: Date): MetadataRout
   const tools = getAllTools();
   for (const tool of tools) {
     entries.push({
-      url: `${siteConfig.url}/${locale}/tools/${tool.slug}`,
+      url: canonicalUrl(`/${locale}/tools/${tool.slug}`),
       lastModified,
       changeFrequency: CHANGE_FREQUENCY.toolPage,
       priority: PRIORITY.toolPage,
@@ -78,7 +89,7 @@ function generateLocaleEntries(locale: Locale, lastModified: Date): MetadataRout
   // Add category pillar pages (cornerstone / silo hubs)
   for (const category of TOOL_CATEGORIES) {
     entries.push({
-      url: `${siteConfig.url}/${locale}/tools/category/${category}`,
+      url: canonicalUrl(`/${locale}/tools/category/${category}`),
       lastModified,
       changeFrequency: CHANGE_FREQUENCY.categoryPage,
       priority: PRIORITY.categoryPage,
