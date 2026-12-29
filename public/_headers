@@ -116,3 +116,34 @@
 /pdfjs-viewer/*.mjs
   Cache-Control: public, max-age=31536000, immutable
   Content-Type: application/javascript
+
+# ── 2026-12-29：与主站 craftisle.com/l/<slug> 同义的 6 个英文工具页让位 ──
+# 背景：主站 /l/merge-pdf 等 6 页此前 canonical 指到这里（跨域合并排名信号），
+# 结果主站这批高意图页被 GSC 判「备用网页」，而它们正是主站上千条内链的落点。
+# 主站已改自指，此处同步让位：只对 /en 加 noindex（主站只有英文页；其余 13 个
+# 语种没有主站对应页，继续正常参与索引）。不做 301 —— 这些是真实可用的工具页，
+# 把访客跳到介绍页反而伤体验，noindex 只影响收录不影响使用。
+/en/tools/merge-pdf
+  X-Robots-Tag: noindex, follow
+/en/tools/merge-pdf/*
+  X-Robots-Tag: noindex, follow
+/en/tools/split-pdf
+  X-Robots-Tag: noindex, follow
+/en/tools/split-pdf/*
+  X-Robots-Tag: noindex, follow
+/en/tools/compress-pdf
+  X-Robots-Tag: noindex, follow
+/en/tools/compress-pdf/*
+  X-Robots-Tag: noindex, follow
+/en/tools/rotate-pdf
+  X-Robots-Tag: noindex, follow
+/en/tools/rotate-pdf/*
+  X-Robots-Tag: noindex, follow
+/en/tools/add-watermark
+  X-Robots-Tag: noindex, follow
+/en/tools/add-watermark/*
+  X-Robots-Tag: noindex, follow
+/en/tools/decrypt-pdf
+  X-Robots-Tag: noindex, follow
+/en/tools/decrypt-pdf/*
+  X-Robots-Tag: noindex, follow

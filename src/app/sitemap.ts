@@ -60,6 +60,26 @@ function canonicalUrl(path: string): string {
 }
 
 /**
+ * 2026-12-29：与主站同义、需让位的英文工具页
+ *
+ * 主站 craftisle.com/l/<slug> 与这里的 /en/tools/<slug> 是同义页面，两边都进索引
+ * 就是在互相消耗。决策：主站拿收录（它承担站内上千条内链与 29 条互链的落点），
+ * 子站这 6 个英文页让位 —— public/_headers 里已加 X-Robots-Tag: noindex，
+ * sitemap 里同步不再提交，避免一边说不收一边催抓取。
+ * 只针对 en：其余 13 个语种没有主站对应页，继续正常收录。
+ * hreflang 语言组保持原样 —— Google 会自动忽略指向 noindex 页面的 hreflang 目标，
+ * 为 6 个工具逐语种裁剪语言组属于过度工程，收益不抵维护成本。
+ */
+const EN_DELEGATED_TO_MAIN_SITE = new Set([
+  'merge-pdf',
+  'split-pdf',
+  'compress-pdf',
+  'rotate-pdf',
+  'add-watermark',
+  'decrypt-pdf',
+]);
+
+/**
  * 2026-12-21：hreflang 语言组。实测本站在 HTML head 与 sitemap 里**都没有任何**
  * hreflang 信号（head 里 0 条、sitemap 里 0 条 xhtml:link），而站点有 14 个语种、
  * 2044 个 URL 且每一页都是同一工具/同一模板 —— Google 无法判断这些是「同一页面的
@@ -114,6 +134,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   for (const basePath of basePaths) {
     const languages = alternateLanguages(basePath.path);
     for (const locale of locales) {
+      // 2026-12-29：见 EN_DELEGATED_TO_MAIN_SITE
+      if (
+        locale === 'en' &&
+        basePath.path.startsWith('/tools/') &&
+        EN_DELEGATED_TO_MAIN_SITE.has(basePath.path.split('/')[2])
+      ) {
+        continue;
+      }
       allEntries.push({
         url: canonicalUrl(`/${locale}${basePath.path}`),
         lastModified,
@@ -138,5 +166,9 @@ export function getSitemapUrlCount(): number {
   const categoryPagesCount = TOOL_CATEGORIES.length;
   const localesCount = locales.length;
 
-  return (staticPagesCount + toolPagesCount + categoryPagesCount) * localesCount;
+  // 2026-12-29：en 语种有 6 个工具页让位给主站，不计入
+  return (
+    (staticPagesCount + toolPagesCount + categoryPagesCount) * localesCount -
+    EN_DELEGATED_TO_MAIN_SITE.size
+  );
 }
