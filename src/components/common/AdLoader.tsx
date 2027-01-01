@@ -2,23 +2,21 @@
 
 import { useEffect, useState } from 'react';
 import Script from 'next/script';
-import { isAdsEnabled, isAdsEnabledSync } from '@/lib/config/ads';
+import { isMonetagEnabled } from '@/lib/config/ads';
 
 /**
- * AdLoader - Client component that conditionally loads ad scripts.
- *
- * Uses runtime config (remote or hardcoded) to decide whether to load ads.
- * This runs on the client after hydration, so remote config fetch works.
+ * AdLoader - 按「广告开关中心」决定是否加载 Monetag 插页脚本。
+ * SSR 阶段一律不渲染（初始 false），避免静态 HTML 里出现 /monetag-vignette.js 的 preload；
+ * 中心配置取不到时 fail-closed（全关）。
  */
 export function AdLoader() {
-  const [adsEnabled, setAdsEnabled] = useState(isAdsEnabledSync());
-  const [loaded, setLoaded] = useState(false);
+  const [adsEnabled, setAdsEnabled] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
     async function check() {
-      const enabled = await isAdsEnabled();
+      const enabled = await isMonetagEnabled();
       if (!cancelled) {
         setAdsEnabled(enabled);
       }
@@ -31,17 +29,10 @@ export function AdLoader() {
   if (!adsEnabled) return null;
 
   return (
-    <>
-      {/* Monetag Vignette Banner */}
-      <Script
-        id="monetag-vignette"
-        src="/monetag-vignette.js"
-        strategy="afterInteractive"
-        onLoad={() => setLoaded(true)}
-      />
-
-      {/* Add other ad scripts below as needed, controlled by the same switch */}
-      {/* <Script id="monetag-popunder" src="/monetag-popunder.js" strategy="afterInteractive" /> */}
-    </>
+    <Script
+      id="monetag-vignette"
+      src="/monetag-vignette.js"
+      strategy="afterInteractive"
+    />
   );
 }

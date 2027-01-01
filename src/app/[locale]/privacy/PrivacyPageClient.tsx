@@ -166,21 +166,38 @@ export default function PrivacyPageClient({ locale }: PrivacyPageClientProps) {
                 <li><strong>Preference cookies:</strong> Remember your settings like language preference</li>
               </ul>
               <p className="text-[hsl(var(--color-muted-foreground))] mb-4">
-                We do not use tracking cookies or advertising cookies.
+                Advertising cookies are set by Google AdSense to show relevant ads (see section 6).
+                For visitors in the EEA, the UK and Switzerland, a Google-certified consent message asks
+                for your consent before Google AdSense sets advertising cookies. You can withdraw or
+                change your choice at any time by clearing site data in your browser.
               </p>
 
               <h2 className="text-2xl font-bold text-[hsl(var(--color-foreground))] mt-8 mb-4">
                 6. Third-Party Services
               </h2>
               <p className="text-[hsl(var(--color-muted-foreground))] mb-4">
-                {t('common.brand')} does not share your data with third parties. We do not use:
+                Your files are processed in your browser and are never uploaded to us. The third-party
+                services used on this site are limited to advertising:
               </p>
               <ul className="list-disc pl-6 space-y-2 text-[hsl(var(--color-muted-foreground))] mb-4">
-                <li>Third-party analytics that track individual users</li>
-                <li>Advertising networks</li>
-                <li>Social media tracking pixels</li>
-                <li>External file processing services</li>
+                <li>
+                  <strong>Google AdSense</strong> &mdash; third-party vendor that uses cookies to serve ads
+                  based on your prior visits to this website and other websites. Google&apos;s privacy policy:{' '}
+                  <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline">https://policies.google.com/privacy</a>
+                </li>
               </ul>
+              <p className="text-[hsl(var(--color-muted-foreground))] mb-4">
+                Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based
+                on your visit to this site and/or other sites on the internet. You can opt out of personalized
+                advertising at{' '}
+                <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" className="underline">Google Ads Settings</a>{' '}
+                or{' '}
+                <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="underline">www.aboutads.info</a>.
+              </p>
+              <p className="text-[hsl(var(--color-muted-foreground))] mb-4">
+                We do not use third-party analytics that track individual users, social media tracking
+                pixels, or external file processing services.
+              </p>
 
               <h2 className="text-2xl font-bold text-[hsl(var(--color-foreground))] mt-8 mb-4">
                 7. Data Security
